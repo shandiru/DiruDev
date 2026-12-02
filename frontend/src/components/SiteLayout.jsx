@@ -4,12 +4,97 @@ import { profile } from "../data.js";
 import { wrap, btnPrimary } from "../ui.jsx";
 import { track } from "../lib/track.js";
 
+const themes = ["emerald", "indigo", "paper"];
+
+function ThemeSwitcher({ theme, onChange }) {
+  return (
+    <details className="theme-switcher">
+      <summary aria-label={`Color theme: ${theme}`}><span className={`theme-swatch theme-swatch-${theme}`} aria-hidden="true" />Theme <span className="theme-current">{theme}</span><span className="theme-caret" aria-hidden="true">⌄</span></summary>
+      <div className="theme-menu" role="group" aria-label="Choose color theme">
+        {themes.map((name) => <button type="button" key={name} aria-pressed={theme === name} onClick={(event) => { onChange(name); event.currentTarget.closest("details").open = false; }}><span className={`theme-swatch theme-swatch-${name}`} aria-hidden="true" />{name}<span className="theme-check" aria-hidden="true">{theme === name ? "✓" : ""}</span></button>)}
+      </div>
+    </details>
+  );
+}
+
+function ScrollProgress() {
+  const barRef = useRef(null);
+  useEffect(() => {
+    let frame = 0;
+    const update = () => {
+      if (frame) return;
+      frame = requestAnimationFrame(() => {
+        frame = 0;
+        const max = document.documentElement.scrollHeight - window.innerHeight;
+        const progress = max > 0 ? Math.min(1, window.scrollY / max) : 0;
+        if (barRef.current) {
+          barRef.current.style.transform = `scaleX(${progress})`;
+          barRef.current.setAttribute("aria-valuenow", String(Math.round(progress * 100)));
+        }
+        document.documentElement.style.setProperty("--hero-parallax", `${Math.min(window.scrollY, 320) * 0.16}px`);
+      });
+    };
+    window.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update, { passive: true });
+    update();
+    return () => { window.removeEventListener("scroll", update); window.removeEventListener("resize", update); cancelAnimationFrame(frame); };
+  }, []);
+  return <div className="scroll-progress-track" aria-hidden="true"><div ref={barRef} className="scroll-progress-bar" role="progressbar" aria-label="Page scroll progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" /></div>;
+}
+
+function CursorGlow() {
+  useEffect(() => {
+    const finePointer = window.matchMedia("(pointer: fine) and (prefers-reduced-motion: no-preference)");
+    if (!finePointer.matches) return undefined;
+    let frame = 0;
+    const move = (event) => {
+      if (frame) return;
+      frame = requestAnimationFrame(() => {
+        frame = 0;
+        document.documentElement.style.setProperty("--cursor-x", `${event.clientX}px`);
+        document.documentElement.style.setProperty("--cursor-y", `${event.clientY}px`);
+        document.documentElement.classList.add("has-cursor-glow");
+      });
+    };
+    const leave = () => document.documentElement.classList.remove("has-cursor-glow");
+    window.addEventListener("pointermove", move, { passive: true });
+    window.addEventListener("pointerleave", leave);
+    return () => { window.removeEventListener("pointermove", move); window.removeEventListener("pointerleave", leave); cancelAnimationFrame(frame); document.documentElement.classList.remove("has-cursor-glow"); };
+  }, []);
+  return null;
+}
+
 function Header() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [activeSection, setActiveSection] = useState("");
+  const [theme, setTheme] = useState(() => document.documentElement.dataset.theme || "emerald");
+  const [hidden, setHidden] = useState(false);
   const { pathname, hash } = useLocation();
 
   useEffect(() => setMenuOpen(false), [pathname, hash]);
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", theme === "paper" ? "#F6F3EC" : theme === "indigo" ? "#0A0B12" : "#090B0A");
+    try { window.localStorage.setItem("diru-theme", theme); } catch { /* Storage may be disabled. */ }
+  }, [theme]);
+
+  useEffect(() => {
+    let previousY = window.scrollY;
+    let frame = 0;
+    const onScroll = () => {
+      if (frame) return;
+      frame = requestAnimationFrame(() => {
+        frame = 0;
+        const currentY = window.scrollY;
+        if (currentY < 72 || currentY < previousY - 4) setHidden(false);
+        else if (currentY > previousY + 5) setHidden(true);
+        previousY = currentY;
+      });
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => { window.removeEventListener("scroll", onScroll); cancelAnimationFrame(frame); };
+  }, []);
 
   useEffect(() => {
     if (pathname !== "/" || !("IntersectionObserver" in window)) {
@@ -55,17 +140,18 @@ function Header() {
   );
 
   return (
-    <header className="sticky top-0 z-20 border-b border-line bg-bg/90 backdrop-blur">
+    <header className={`site-header sticky top-0 z-20 border-b border-line bg-bg/90 backdrop-blur ${hidden && !menuOpen ? "nav-hidden" : ""}`}>
       <div className={`${wrap} relative flex h-16 items-center justify-between gap-4`}>
         <Link to="/" aria-label="DIRU DEV" className="inline-flex min-h-11 shrink-0 items-center gap-2 tracking-[-0.06em]">
-          <span className="text-xl font-black text-ink">DIRU</span>
-          <span className="border border-accent px-1.5 py-0.5 text-[0.65rem] font-bold tracking-[0.16em] text-accent">PORTFOLIO</span>
+          <span className="brand-word">DIRU<span>.</span></span>
+          <span className="brand-caption">ENGINEER / SRI LANKA</span>
         </Link>
         <nav aria-label="Main" className="hidden items-center gap-5 text-sm font-medium sm:gap-7 md:flex">
           {navLink("about", "About")}
           {navLink("projects", "Work")}
           {navLink("experience", "Experience")}
           <Link to="/blog" aria-current={pathname.startsWith("/blog") ? "page" : undefined} className={`min-h-11 px-2 py-3 transition-colors hover:text-accent ${pathname.startsWith("/blog") ? "text-accent" : "text-muted"}`}>Writing</Link>
+          <ThemeSwitcher theme={theme} onChange={setTheme} />
           <Link to="/#contact" data-track="Header: Contact" className={`${btnPrimary} !py-2 text-sm`}>Contact</Link>
         </nav>
         <button
@@ -91,6 +177,7 @@ function Header() {
             {navLink("projects", "Work")}
             {navLink("experience", "Experience")}
             <Link to="/blog" aria-current={pathname.startsWith("/blog") ? "page" : undefined} className={`min-h-11 px-2 py-3 transition-colors hover:text-accent ${pathname.startsWith("/blog") ? "text-accent" : "text-muted"}`}>Writing</Link>
+            <ThemeSwitcher theme={theme} onChange={setTheme} />
             <Link to="/#contact" data-track="Header: Contact" className={`${btnPrimary} mt-2 justify-center text-sm`}>Contact</Link>
           </div>
         </nav>
@@ -178,6 +265,8 @@ export default function SiteLayout() {
   useHashScroll();
   return (
     <>
+      <ScrollProgress />
+      <CursorGlow />
       <a className="skip-link" href="#main-content">Skip to content</a>
       <Header />
       <main id="main-content" tabIndex={-1}>

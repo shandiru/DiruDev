@@ -1,20 +1,22 @@
+import { lazy, Suspense } from "react";
 import { Routes, Route, Navigate } from "react-router-dom";
 import SiteLayout from "./components/SiteLayout.jsx";
 import Home from "./pages/Home.jsx";
-import Blog from "./pages/Blog.jsx";
-import Post from "./pages/Post.jsx";
-import AdminLogin from "./admin/Login.jsx";
-import AdminLayout from "./admin/Layout.jsx";
-import Overview from "./admin/Overview.jsx";
-import Events from "./admin/Events.jsx";
-import Messages from "./admin/Messages.jsx";
-import Posts from "./admin/Posts.jsx";
-import PostEditor from "./admin/PostEditor.jsx";
-import AdminProjects from "./admin/Projects.jsx";
-import ProjectEditor from "./admin/ProjectEditor.jsx";
+const Blog = lazy(() => import("./pages/Blog.jsx"));
+const Post = lazy(() => import("./pages/Post.jsx"));
+const AdminLogin = lazy(() => import("./admin/Login.jsx"));
+const AdminLayout = lazy(() => import("./admin/Layout.jsx"));
+const Overview = lazy(() => import("./admin/Overview.jsx"));
+const Events = lazy(() => import("./admin/Events.jsx"));
+const Messages = lazy(() => import("./admin/Messages.jsx"));
+const Posts = lazy(() => import("./admin/Posts.jsx"));
+const PostEditor = lazy(() => import("./admin/PostEditor.jsx"));
+const AdminProjects = lazy(() => import("./admin/Projects.jsx"));
+const ProjectEditor = lazy(() => import("./admin/ProjectEditor.jsx"));
 
 export default function App() {
   return (
+    <Suspense fallback={<div className="route-loading" role="status">Loading page...</div>}>
     <Routes>
       <Route element={<SiteLayout />}>
         <Route path="/" element={<Home />} />
@@ -37,5 +39,6 @@ export default function App() {
 
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
+    </Suspense>
   );
 }

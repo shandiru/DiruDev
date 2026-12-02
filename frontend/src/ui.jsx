@@ -52,7 +52,8 @@ export function Reveal({ children, className = "" }) {
   return (
     <div
       ref={ref}
-      className={`transition duration-300 ease-out motion-reduce:translate-y-0 motion-reduce:opacity-100 motion-reduce:transition-none ${
+      data-reveal="true"
+      className={`reveal-motion transition duration-300 ease-out motion-reduce:translate-y-0 motion-reduce:opacity-100 motion-reduce:transition-none ${
         hidden ? "translate-y-3 opacity-0" : "translate-y-0 opacity-100"
       } ${className}`}
     >
