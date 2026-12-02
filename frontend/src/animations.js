@@ -31,7 +31,7 @@ export function useAnimations() {
           const curtain = document.createElement("div"); curtain.className = "cinema-opening"; curtain.setAttribute("aria-hidden", "true");
           if (first) { curtain.innerHTML = '<div class="cinema-opening-half cinema-opening-top"></div><div class="cinema-opening-half cinema-opening-bottom"></div><div class="cinema-title"><span class="cinema-line"></span><span class="cinema-name">DIRU.</span></div>'; document.body.appendChild(curtain); }
           listeners.push(() => curtain.remove());
-          if (CONFIG.grain) { document.documentElement.classList.add("cinema-grain"); listeners.push(() => document.documentElement.classList.remove("cinema-grain")); }
+          if (CONFIG.grain && window.matchMedia("(min-width: 1024px) and (hover: hover) and (pointer: fine)").matches) { document.documentElement.classList.add("cinema-grain"); listeners.push(() => document.documentElement.classList.remove("cinema-grain")); }
           const lines = gsap.utils.toArray(".hero-line > span");
           const details = gsap.utils.toArray(".hero-kicker, .hero-intro, .hero-actions, .hero-aside, .hero-bottomline");
           gsap.set(lines, { yPercent: 110, rotationX: -12, filter: "blur(12px)", transformPerspective: 900 }); gsap.set(details, { y: 18, opacity: 0 });
@@ -63,7 +63,7 @@ export function useAnimations() {
               seen.add(el);
               ScrollTrigger.create({ trigger: el, start: "top 85%", once: true, onEnter: () => gsap.fromTo(el, { clipPath: "inset(100% 0% 0% 0%)" }, { clipPath: "inset(0% 0% 0% 0%)", duration: CONFIG.duration, ease: CONFIG.ease }) });
               const art = el.querySelector(".case-art");
-              if (art) gsap.fromTo(art, { scale: 1.3 }, { scale: 1, ease: "none", scrollTrigger: { trigger: el, start: "top bottom", end: "bottom top", scrub: 1 } });
+              if (art && window.matchMedia("(min-width: 1024px) and (hover: hover) and (pointer: fine)").matches) gsap.fromTo(art, { scale: 1.3 }, { scale: 1, ease: "none", scrollTrigger: { trigger: el, start: "top bottom", end: "bottom top", scrub: 1 } });
             });
             ScrollTrigger.refresh();
           };
@@ -90,10 +90,11 @@ export function useAnimations() {
           const scroll = () => { const y = window.scrollY; header?.classList.toggle("motion-scrolled", y > 40); if (header && !header.querySelector('[aria-expanded="true"]')) header.classList.toggle("nav-hidden", y > 72 && y > previous + 3); previous = y; const max = document.documentElement.scrollHeight - window.innerHeight; if (progress) progress.style.transform = `scaleX(${max > 0 ? Math.min(1, y / max) : 0})`; };
           on(window, "scroll", scroll, { passive: true }); scroll();
           document.querySelectorAll('a[href^="#"]').forEach((link) => on(link, "click", (e) => { const hash = link.getAttribute("href"), target = hash === "#top" ? 0 : document.getElementById(hash.slice(1)); if (target === 0 || target) { e.preventDefault(); lenis.scrollTo(target, { offset: -64 }); } }));
-          if (document.querySelector(".hero-section")) {
+          media.add("(min-width: 1024px) and (hover: hover) and (pointer: fine)", () => {
+            if (!document.querySelector(".hero-section")) return;
             gsap.to(".hero-grid, .hero-orbit", { y: -40, ease: "none", scrollTrigger: { trigger: ".hero-section", start: "top top", end: "bottom top", scrub: 1 } });
             gsap.to(".hero-layout", { scale: 1.08, opacity: .45, ease: "none", scrollTrigger: { trigger: ".hero-section", start: "top top", end: "bottom top", scrub: 1 } });
-          }
+          });
 
           const cta = document.querySelector(".contact-top h2");
           if (cta) gsap.fromTo(cta, { scale: 1.12 }, { scale: 1, ease: "none", scrollTrigger: { trigger: ".contact-section", start: "top bottom", end: "top 35%", scrub: 1 } });

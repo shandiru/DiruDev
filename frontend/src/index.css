@@ -319,7 +319,7 @@ select option { background: var(--surface); color: var(--text); }
   .hero-aside-top { grid-column: 1/-1; }
   .hero-aside-copy { margin: 0; font-size: 1.15rem; }
   .hero-stat { margin: 0; }.hero-stat-number { font-size: 3.5rem; }
-  .hero-mark { top: auto; right: 8%; bottom: 12%; width: 58px; font-size: 1.8rem; opacity: .3; }
+  .hero-mark { display: none; }
   .hero-bottomline { bottom: .9rem; font-size: .5rem; }
   .hero-bottomline > span { max-width: 60%; }
   .tech-caption { max-width: 44%; text-align: right; font-size: .65rem; }
@@ -327,10 +327,15 @@ select option { background: var(--surface); color: var(--text); }
   .section-intro-copy { margin-top: 1.15rem; }
   .services-grid { grid-template-columns: 1fr; }
   .service-card-featured,.service-card-small { min-height: 245px; }
-  .service-card-featured { min-height: 280px; }
+  .service-card-featured { grid-row: auto; min-height: 280px; }
   .case-row { grid-template-columns: 1fr; gap: .6rem; padding-block: 1rem; }
   .case-row-reverse .case-visual,.case-row-reverse .case-copy { order: initial; }
   .case-visual { min-height: 270px; }
+  .case-visual-top, .case-visual-bottom { min-width: 0; gap: .6rem; }
+  .case-visual-bottom > span:first-child { min-width: 0; overflow-wrap: anywhere; }
+  .case-visual-bottom > span:last-child { flex: 0 0 auto; }
+  .case-art { min-width: 0; transform: none !important; }
+  .case-art-name { overflow-wrap: anywhere; }
   .case-copy { padding: 1rem .1rem 1.25rem; }
   .case-copy h3 { margin-top: .7rem; }
   .proof-items { grid-template-columns: 1fr 1fr; gap: 1.3rem; }
