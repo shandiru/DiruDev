@@ -1,4 +1,3 @@
-import { useEffect, useRef, useState } from "react";
 
 export const wrap = "page-wrap";
 export const btn =
@@ -18,48 +17,8 @@ export function LoadingState({ label = "Loading" }) {
   );
 }
 
-/* Fades content in when it scrolls into view.
-   Content is visible by default and only hidden after we know the observer works,
-   so previews / iframes / old browsers can never end up with a blank page. */
 export function Reveal({ children, className = "" }) {
-  const ref = useRef(null);
-  const [state, setState] = useState("visible"); // visible | hidden | shown
-
-  useEffect(() => {
-    const el = ref.current;
-    if (!el || !("IntersectionObserver" in window)) return;
-    let alive = false;
-    const io = new IntersectionObserver(
-      ([e]) => {
-        if (!alive) {
-          alive = true;
-          // first callback = observer works. Hide only if below the fold.
-          if (!e.isIntersecting) setState("hidden");
-          return;
-        }
-        if (e.isIntersecting) {
-          setState("shown");
-          io.disconnect();
-        }
-      },
-      { threshold: 0.12 }
-    );
-    io.observe(el);
-    return () => io.disconnect();
-  }, []);
-
-  const hidden = state === "hidden";
-  return (
-    <div
-      ref={ref}
-      data-reveal="true"
-      className={`reveal-motion transition duration-300 ease-out motion-reduce:translate-y-0 motion-reduce:opacity-100 motion-reduce:transition-none ${
-        hidden ? "translate-y-3 opacity-0" : "translate-y-0 opacity-100"
-      } ${className}`}
-    >
-      {children}
-    </div>
-  );
+  return <div className={`reveal-motion ${className}`}>{children}</div>;
 }
 
 export function Section({ id, title, children }) {

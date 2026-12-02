@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import {
   siLaravel, siReact, siTailwindcss, siWordpress, siExpress, siMongodb, siMysql,
@@ -20,55 +20,7 @@ function Arrow({ diagonal = false }) {
   return <svg aria-hidden="true" viewBox="0 0 20 20" className="h-4 w-4" fill="none"><path d={diagonal ? "M5 15 15 5M6 5h9v9" : "M3.5 10h12m-5-5 5 5-5 5"} stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /></svg>;
 }
 
-function useMagneticButtons() {
-  useEffect(() => {
-    if (!window.matchMedia("(pointer: fine) and (prefers-reduced-motion: no-preference)").matches) return undefined;
-    const nodes = [...document.querySelectorAll(".magnetic")];
-    const cleanups = nodes.map((node) => {
-      const move = (event) => {
-        const rect = node.getBoundingClientRect();
-        const x = ((event.clientX - rect.left) / rect.width - .5) * 9;
-        const y = ((event.clientY - rect.top) / rect.height - .5) * 7;
-        node.style.translate = `${x.toFixed(1)}px ${y.toFixed(1)}px`;
-      };
-      const reset = () => { node.style.translate = "0 0"; };
-      node.addEventListener("pointermove", move, { passive: true });
-      node.addEventListener("pointerleave", reset);
-      return () => { node.removeEventListener("pointermove", move); node.removeEventListener("pointerleave", reset); };
-    });
-    return () => cleanups.forEach((cleanup) => cleanup());
-  }, []);
-}
-
-function useCountUp(target) {
-  const ref = useRef(null);
-  const [value, setValue] = useState(0);
-  useEffect(() => {
-    const node = ref.current;
-    if (!node || !("IntersectionObserver" in window)) { setValue(target); return; }
-    let frame = 0;
-    const observer = new IntersectionObserver(([entry]) => {
-      if (!entry.isIntersecting) return;
-      observer.disconnect();
-      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) { setValue(target); return; }
-      const start = performance.now();
-      const duration = 1100;
-      const tick = (now) => {
-        const progress = Math.min(1, (now - start) / duration);
-        const eased = 1 - Math.pow(1 - progress, 4);
-        setValue(Math.round(target * eased));
-        if (progress < 1) frame = requestAnimationFrame(tick);
-      };
-      frame = requestAnimationFrame(tick);
-    }, { threshold: 0.5 });
-    observer.observe(node);
-    return () => { observer.disconnect(); cancelAnimationFrame(frame); };
-  }, [target]);
-  return [ref, value];
-}
-
 function Hero() {
-  const [countRef, count] = useCountUp(70);
   return (
     <section id="top" className="hero-section">
       <div className="hero-grid" aria-hidden="true" />
@@ -87,8 +39,8 @@ function Hero() {
         <aside className="hero-aside" aria-label="At a glance">
           <div className="hero-aside-top"><span className="eyebrow">Remote collaboration</span><span className="eyebrow">GMT+5:30</span></div>
           <p className="hero-aside-copy">From first brief to launch, with clear communication at every step.</p>
-          <div className="hero-stat" ref={countRef}>
-            <span className="hero-stat-number" aria-hidden="true">{count}<i>+</i></span>
+          <div className="hero-stat">
+            <span className="hero-stat-number" aria-hidden="true">70<i>+</i></span>
             <span className="hero-stat-label">projects delivered</span>
             <span className="sr-only">More than 70 projects delivered</span>
           </div>
@@ -187,7 +139,6 @@ function Contact() {
 
 export default function Home() {
   const [projects, setProjects] = useState(featuredProjects);
-  useMagneticButtons();
   useEffect(() => {
     api.get("/api/projects").then((managed) => {
       if (!Array.isArray(managed) || managed.length === 0) return;

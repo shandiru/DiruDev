@@ -3,6 +3,7 @@ import { Link, Outlet, useLocation } from "react-router-dom";
 import { profile } from "../data.js";
 import { wrap, btnPrimary } from "../ui.jsx";
 import { track } from "../lib/track.js";
+import { useAnimations } from "../animations.js";
 
 const themes = ["emerald", "indigo", "paper"];
 
@@ -17,58 +18,10 @@ function ThemeSwitcher({ theme, onChange }) {
   );
 }
 
-function ScrollProgress() {
-  const barRef = useRef(null);
-  useEffect(() => {
-    let frame = 0;
-    const update = () => {
-      if (frame) return;
-      frame = requestAnimationFrame(() => {
-        frame = 0;
-        const max = document.documentElement.scrollHeight - window.innerHeight;
-        const progress = max > 0 ? Math.min(1, window.scrollY / max) : 0;
-        if (barRef.current) {
-          barRef.current.style.transform = `scaleX(${progress})`;
-          barRef.current.setAttribute("aria-valuenow", String(Math.round(progress * 100)));
-        }
-        document.documentElement.style.setProperty("--hero-parallax", `${Math.min(window.scrollY, 320) * 0.16}px`);
-      });
-    };
-    window.addEventListener("scroll", update, { passive: true });
-    window.addEventListener("resize", update, { passive: true });
-    update();
-    return () => { window.removeEventListener("scroll", update); window.removeEventListener("resize", update); cancelAnimationFrame(frame); };
-  }, []);
-  return <div className="scroll-progress-track" aria-hidden="true"><div ref={barRef} className="scroll-progress-bar" role="progressbar" aria-label="Page scroll progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" /></div>;
-}
-
-function CursorGlow() {
-  useEffect(() => {
-    const finePointer = window.matchMedia("(pointer: fine) and (prefers-reduced-motion: no-preference)");
-    if (!finePointer.matches) return undefined;
-    let frame = 0;
-    const move = (event) => {
-      if (frame) return;
-      frame = requestAnimationFrame(() => {
-        frame = 0;
-        document.documentElement.style.setProperty("--cursor-x", `${event.clientX}px`);
-        document.documentElement.style.setProperty("--cursor-y", `${event.clientY}px`);
-        document.documentElement.classList.add("has-cursor-glow");
-      });
-    };
-    const leave = () => document.documentElement.classList.remove("has-cursor-glow");
-    window.addEventListener("pointermove", move, { passive: true });
-    window.addEventListener("pointerleave", leave);
-    return () => { window.removeEventListener("pointermove", move); window.removeEventListener("pointerleave", leave); cancelAnimationFrame(frame); document.documentElement.classList.remove("has-cursor-glow"); };
-  }, []);
-  return null;
-}
-
 function Header() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [activeSection, setActiveSection] = useState("");
   const [theme, setTheme] = useState(() => document.documentElement.dataset.theme || "emerald");
-  const [hidden, setHidden] = useState(false);
   const { pathname, hash } = useLocation();
 
   useEffect(() => setMenuOpen(false), [pathname, hash]);
@@ -78,23 +31,6 @@ function Header() {
     document.querySelector('meta[name="theme-color"]')?.setAttribute("content", theme === "paper" ? "#F6F3EC" : theme === "indigo" ? "#0A0B12" : "#090B0A");
     try { window.localStorage.setItem("diru-theme", theme); } catch { /* Storage may be disabled. */ }
   }, [theme]);
-
-  useEffect(() => {
-    let previousY = window.scrollY;
-    let frame = 0;
-    const onScroll = () => {
-      if (frame) return;
-      frame = requestAnimationFrame(() => {
-        frame = 0;
-        const currentY = window.scrollY;
-        if (currentY < 72 || currentY < previousY - 4) setHidden(false);
-        else if (currentY > previousY + 5) setHidden(true);
-        previousY = currentY;
-      });
-    };
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => { window.removeEventListener("scroll", onScroll); cancelAnimationFrame(frame); };
-  }, []);
 
   useEffect(() => {
     if (pathname !== "/" || !("IntersectionObserver" in window)) {
@@ -140,7 +76,7 @@ function Header() {
   );
 
   return (
-    <header className={`site-header sticky top-0 z-20 border-b border-line bg-bg/90 backdrop-blur ${hidden && !menuOpen ? "nav-hidden" : ""}`}>
+    <header className={`site-header sticky top-0 z-20 border-b border-line bg-bg/90 backdrop-blur `}>
       <div className={`${wrap} relative flex h-16 items-center justify-between gap-4`}>
         <Link to="/" aria-label="DIRU DEV" className="inline-flex min-h-11 shrink-0 items-center gap-2 tracking-[-0.06em]">
           <span className="brand-word">DIRU<span>.</span></span>
@@ -262,17 +198,17 @@ function useHashScroll() {
 
 export default function SiteLayout() {
   useTracking();
+  useAnimations();
   useHashScroll();
   return (
     <>
-      <ScrollProgress />
-      <CursorGlow />
+      <div className="scroll-progress-track" aria-hidden="true"><div className="scroll-progress-bar" /></div>
       <a className="skip-link" href="#main-content">Skip to content</a>
       <Header />
       <main id="main-content" tabIndex={-1}>
         <Outlet />
       </main>
-      <footer className="border-t border-line">
+      <footer className="site-footer border-t border-line">
         <div className={`${wrap} flex flex-col gap-5 py-8 text-sm text-muted sm:flex-row sm:items-center sm:justify-between`}>
           <span><span className="font-semibold text-ink">{profile.name}</span> - Based in {profile.location}</span>
           <div className="flex flex-wrap items-center gap-3 sm:gap-5">
@@ -280,6 +216,7 @@ export default function SiteLayout() {
             <Link to="/#contact" className="min-h-11 inline-flex items-center px-1 text-accent">Start a project</Link>
             <Link to="/blog" className="min-h-11 inline-flex items-center px-1 hover:text-accent">Writing</Link>
             <a href={`mailto:${profile.email}`} className="min-h-11 inline-flex items-center px-1 hover:text-accent">Email</a>
+            <a href="#top" className="back-to-top min-h-11 inline-flex items-center px-1 hover:text-accent">Back to top ?</a>
           </div>
         </div>
       </footer>

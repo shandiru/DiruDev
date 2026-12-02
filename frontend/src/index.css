@@ -367,3 +367,40 @@ select option { background: var(--surface); color: var(--text); }
   .has-cursor-glow::after { display: none; }
   .site-header.nav-hidden { transform: none; }
 }
+
+/* Animation layer; the page is visible without JavaScript. */
+.hero-kicker,.hero-intro,.hero-actions,.hero-aside,.hero-line > span { animation: none; }
+.tech-track { animation: none; }
+.motion-curtain { position: fixed; inset: 0; z-index: 1000; background: var(--bg); pointer-events: none; }
+.motion-cursor { position: fixed; inset: 0; z-index: 999; pointer-events: none; opacity: 0; transition: opacity .2s; }
+.motion-cursor.is-visible { opacity: 1; }
+.motion-cursor span,.motion-cursor i { position: absolute; top: 0; left: 0; border-radius: 50%; pointer-events: none; }
+.motion-cursor span { width: 5px; height: 5px; margin: -2.5px; background: var(--accent); }
+.motion-cursor i { width: 32px; height: 32px; margin: -16px; border: 1px solid var(--accent); transition: scale .3s ease, opacity .3s ease; opacity: .7; }
+.motion-cursor.is-active i { scale: 1.6; opacity: .9; }
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) { .motion-pointer,.motion-pointer a,.motion-pointer button,.motion-pointer summary { cursor: none; } }
+.case-link,.contact-links a,.posts-more { position: relative; }
+.case-link::after,.contact-links a::after,.posts-more::after { content: ""; position: absolute; bottom: 5px; left: 0; right: 0; height: 1px; background: currentColor; transform: scaleX(0); transform-origin: right; transition: transform .5s var(--ease-out); }
+.case-link:hover::after,.contact-links a:hover::after,.posts-more:hover::after { transform: scaleX(1); transform-origin: left; }
+@media (prefers-reduced-motion: reduce) { .motion-cursor { display: none; } }
+
+/* Cinematic motion additions. */
+.cinema-opening { position: fixed; inset: 0; z-index: 1000; pointer-events: none; }
+.cinema-opening-half { position: absolute; left: 0; right: 0; height: 50%; background: #090b0a; }
+.cinema-opening-top { top: 0; } .cinema-opening-bottom { bottom: 0; }
+.cinema-title { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.5rem; color: #f2f5f3; }
+.cinema-line { display: block; width: min(32vw,180px); height: 1px; background: #3ddc97; transform-origin: left; }
+.cinema-name { font: 600 clamp(1.6rem,4vw,3rem)/1 "Bricolage Grotesque",sans-serif; letter-spacing: .12em; }
+.cinema-grain::before { position: fixed; z-index: 60; inset: -20%; pointer-events: none; content: ""; opacity: .05; background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.88' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); animation: cinema-grain 1s steps(4) infinite; }
+@keyframes cinema-grain { 25% { transform: translate(2%,-1%); } 50% { transform: translate(-1%,2%); } 75% { transform: translate(1%,1%); } }
+.cinema-spotlight { background-image: radial-gradient(circle at var(--spot-x) var(--spot-y), color-mix(in srgb,var(--accent) 11%,transparent), transparent 48%); }
+@media (min-width: 1024px) and (hover: hover) and (pointer: fine) {
+  .work-inner:has(.cinema-rail) { overflow: clip; }
+  .cinema-rail { display: flex; gap: 2rem; width: max-content; }
+  .cinema-rail .case-row { flex: 0 0 min(72vw,950px); grid-template-columns: minmax(0,1.1fr) minmax(240px,.9fr); gap: 2rem; }
+  .cinema-rail .case-row-reverse .case-visual,.cinema-rail .case-row-reverse .case-copy { order: initial; }
+}
+@media (prefers-reduced-motion: reduce) { .cinema-grain::before { display: none; } }
+.cinema-stat { position: relative; }
+.cinema-stat::after { position: absolute; left: 0; right: 0; bottom: -.15em; height: 1px; content: ""; background: var(--accent); transform: scaleX(0); transform-origin: left; transition: transform 1.1s var(--ease-out); }
+.cinema-stat-shown::after { transform: scaleX(1); }
