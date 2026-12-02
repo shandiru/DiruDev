@@ -73,19 +73,13 @@ export function useAnimations() {
           const main = document.querySelector("main"); if (main) observer.observe(main, { childList: true, subtree: true });
           listeners.push(() => { observer.disconnect(); cancelAnimationFrame(frame); });
 
-          // Numeric claims, tech marquee, header and progress.
+          // Numeric claims, header and progress.
           document.querySelectorAll(".hero-stat-number, .proof-items strong").forEach((el) => {
             el.classList.add("cinema-stat"); listeners.push(() => el.classList.remove("cinema-stat", "cinema-stat-shown"));
             const match = el.textContent.trim().match(/^(\d+)(\+?)$/); if (!match) return;
             const value = { n: 0 };
             ScrollTrigger.create({ trigger: el, start: "top 90%", once: true, onEnter: () => { el.classList.add("cinema-stat-shown"); gsap.to(value, { n: Number(match[1]), duration: 1.1, ease: CONFIG.ease, onUpdate: () => { if (el.querySelector("i")) el.firstChild.nodeValue = String(Math.round(value.n)); else el.textContent = `${Math.round(value.n)}${match[2]}`; } }); } });
           });
-          const track = document.querySelector(".tech-track");
-          if (track) {
-            const loop = gsap.to(track, { xPercent: -50, duration: 48, repeat: -1, ease: "none" });
-            on(track, "mouseenter", () => loop.pause()); on(track, "mouseleave", () => loop.play());
-            ScrollTrigger.create({ onUpdate: (self) => { if (!loop.paused()) { const direction = self.direction < 0 ? -1 : 1; gsap.to(loop, { timeScale: direction * (1 + Math.min(2, Math.abs(self.getVelocity()) / 1500)), duration: .4, overwrite: true, onComplete: () => gsap.to(loop, { timeScale: direction, duration: 1 }) }); gsap.to(track, { skewX: gsap.utils.clamp(-6, 6, self.getVelocity() / 500), duration: .8, overwrite: true, onComplete: () => gsap.to(track, { skewX: 0, duration: 1 }) }); } } });
-          }
           const header = document.querySelector(".site-header"), progress = document.querySelector(".scroll-progress-bar"); let previous = window.scrollY;
           const scroll = () => { const y = window.scrollY; header?.classList.toggle("motion-scrolled", y > 40); if (header && !header.querySelector('[aria-expanded="true"]')) header.classList.toggle("nav-hidden", y > 72 && y > previous + 3); previous = y; const max = document.documentElement.scrollHeight - window.innerHeight; if (progress) progress.style.transform = `scaleX(${max > 0 ? Math.min(1, y / max) : 0})`; };
           on(window, "scroll", scroll, { passive: true }); scroll();

@@ -149,7 +149,7 @@
 .tech-viewport { overflow: hidden; overflow: clip; }
 .tech-track { display: flex; width: max-content; animation: tech-marquee 48s linear infinite; }
 .tech-band:hover .tech-track,.tech-band:focus-within .tech-track { animation-play-state: paused; }
-.tech-group { display: flex; flex: 0 0 auto; align-items: center; gap: clamp(2rem,5vw,5rem); padding-right: clamp(2rem,5vw,5rem); }
+.tech-group { display: flex; flex: 0 0 auto; min-width: 100vw; align-items: center; justify-content: space-around; gap: clamp(2rem,5vw,5rem); padding-right: clamp(2rem,5vw,5rem); }
 .tech-item { display: flex; min-height: 44px; flex: 0 0 auto; align-items: center; gap: .65rem; color: var(--muted); font-size: .78rem; white-space: nowrap; transition: color .2s; }
 .tech-item:hover { color: var(--text); }.tech-icon { width: 22px; height: 22px; color: var(--tool-color); }
 @keyframes tech-marquee { to { transform: translateX(-50%); } }
@@ -375,7 +375,6 @@ select option { background: var(--surface); color: var(--text); }
 
 /* Animation layer; the page is visible without JavaScript. */
 .hero-kicker,.hero-intro,.hero-actions,.hero-aside,.hero-line > span { animation: none; }
-.tech-track { animation: none; }
 .motion-curtain { position: fixed; inset: 0; z-index: 1000; background: var(--bg); pointer-events: none; }
 .motion-cursor { position: fixed; inset: 0; z-index: 999; pointer-events: none; opacity: 0; transition: opacity .2s; }
 .motion-cursor.is-visible { opacity: 1; }
